@@ -4,7 +4,7 @@
 
 Taskule is a small, cozy notes app with a to-do list sitting next to it. You write notes, sprinkle to-dos into them, and every task ends up in one tidy panel sorted by when it's due. There's no cloud, no account and no subscription, and nobody else is invited. It's just you, your notes and a little SQLite file.
 
-![Taskule: the sidebar with the Scratchpad pinned on top, a note in the middle, and every task on the right](docs/screenshots/hero.png)
+![Taskule: the sidebar with the Scratchpad at the top, a note in the middle, and every task on the right](docs/screenshots/hero.png)
 
 > *All screenshots use made-up sample data. Grandma's chili recipe is, sadly, also made up.*
 
@@ -12,7 +12,7 @@ Taskule is a small, cozy notes app with a to-do list sitting next to it. You wri
 
 - 📝 **The Scratchpad**: one always-there note for "I'll sort this out later." Taskule opens on it.
 - ⚡ **Alt + Win + Space** from *anywhere* in Windows drops you onto a fresh line in the Scratchpad.
-- ✅ **To-dos inside your notes** (`[ ] `) that show up in a Tasks panel, grouped into **Overdue / Today / Tomorrow / Later this week**.
+- ✅ **To-dos inside your notes** (`[ ] `) that all show up in one Tasks panel, grouped by note, with due dates that turn red when you are late.
 - 🗂️ **A kanban board**: drag tasks between **To do**, **Doing** and **Done**.
 - 📅 **Dates in plain English**: type `@date next fri` and it just knows.
 - 🧲 **Drag-and-drop sidebar** with folders in whatever order you like, plus panels you can resize.
@@ -85,7 +85,7 @@ After changing `server.js`, restart with `npm run stop` and then `npm run autost
 
 ### 📝 The Scratchpad: your brain's junk drawer
 
-The **Scratchpad** is the green row pinned to the top of your notes. It's one permanent note for jotting things down *right now* (in a meeting, mid-thought, mid-sandwich) and sorting them out later. It can't be moved, renamed or deleted, and **Taskule always opens on it**.
+The **Scratchpad** is always the first row in your notes (look for the green icon and the thin line under it). It's one permanent note for jotting things down *right now* (in a meeting, mid-thought, mid-sandwich) and sorting them out later. It can't be moved, renamed or deleted, and **Taskule always opens on it**.
 
 - `Alt+S` jumps there with a **new empty line at the top**, cursor blinking, ready to type.
 - To-dos work as usual (`[ ] `) and show up near the top of the Tasks panel. The green badge counts the open ones.
@@ -155,9 +155,9 @@ The panel on the right gathers **every** task:
 - **Standalone tasks:** type into **Add a task** at the top. `Alt+T` opens the panel with the cursor already there.
 - **Note to-dos:** start any line in any note with `[ ] ` (or click **To-do** in the toolbar). They're grouped by note in the panel, in your sidebar order.
 
-<img src="docs/screenshots/tasks.png" alt="The Tasks panel: due-date groups, column chips, 'Added' dates, and the due-date picker" width="420" align="right">
+<img src="docs/screenshots/tasks.png" alt="The Tasks panel: tasks grouped by note, column chips, 'Added' dates, and the due-date picker" width="420" align="right">
 
-- **Due soon floats to the top.** Open tasks with an upcoming due date gather under **Overdue**, **Today**, **Tomorrow** and **Later this week** (through Sunday), each showing which note it came from. Empty groups stay out of the way. These tasks also stay in their normal group below.
+- **Due dates at a glance.** Each task shows its due date as a chip: overdue in red, today in green. Want them sorted by date instead? That is what the [board](#-the-board-to-do--doing--done) is for.
 - **Edit right in the panel.** Click a title to change it (Enter saves, Esc cancels). Hover a task for:
   - **Details:** free text under the title (the lines icon).
   - **Due date:** the calendar. Type plain English ("tomorrow", "next fri", "12/1"), pick a suggestion, or use the calendar. Overdue is red, today is green.
@@ -168,7 +168,7 @@ The panel on the right gathers **every** task:
 
 <br clear="right">
 
-### 🗂️ The board: To do → Doing → Done
+### 🎯 The board: To do → Doing → Done
 
 Click **View as board** at the top of the Tasks panel and your tasks spread out into three columns across the main area:
 

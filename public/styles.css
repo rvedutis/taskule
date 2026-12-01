@@ -930,24 +930,8 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(2px); }
 .rich .task-due.today { background: var(--green-soft); color: var(--green-600); }
 .rich .task-due.done { background: var(--surface-3); color: var(--muted); }
 
-/* ------------------------------------------------------------ tasks panel: due soon + completed */
-.tp-soon { margin: 2px 0 14px; }
-.tp-soon .section-head { margin: 8px 4px 6px; }
-.tp-soon-group { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; box-shadow: var(--shadow-sm); }
-.tp-soon-head { display: flex; align-items: center; gap: 7px; padding: 6px 10px; font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--border); }
-.tp-soon-head .n { margin-left: auto; font-weight: 600; color: var(--faint); }
-.tp-soon-head .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.tp-soon-group.overdue .tp-soon-head { color: var(--red-600); background: var(--red-soft); }
-.tp-soon-group.overdue .dot { background: var(--red); }
-.tp-soon-group.today .tp-soon-head { color: var(--green-600); background: var(--green-soft); }
-.tp-soon-group.today .dot { background: var(--green); }
-.tp-soon-group.tomorrow .tp-soon-head { color: var(--blue-600); background: var(--blue-soft); }
-.tp-soon-group.tomorrow .dot { background: var(--blue); }
-.tp-soon-group.week .tp-soon-head { color: var(--purple-600); background: var(--purple-soft); }
-.tp-soon-group.week .dot { background: var(--purple); }
-.tp-from { font-size: 11.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tp-from button { color: var(--muted); }
-.tp-from button:hover { color: var(--blue); text-decoration: underline; }
+/* ------------------------------------------------------------ tasks panel: completed */
+
 .tp-body .section.done-section {
   margin: 14px -10px 0; padding: 8px 10px 30px; background: var(--done-bg); border-top: 2px solid var(--border-strong);
 }
@@ -1024,22 +1008,15 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 body.resizing #sidebar, body.resizing #taskpanel { transition: none !important; }
 @media (max-width: 760px) { .resizer { display: none; } }
 
-/* ------------------------------------------------------------ Scratchpad: pinned first row of Notes */
-.tree-row.scratch-row {
-  margin: 2px 0 8px; padding: 0 8px 0 10px; height: 38px; border-radius: 9px; gap: 9px;
-  background: var(--green-soft); color: var(--green-600); font-weight: 650; font-size: 14.5px; cursor: pointer;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 22%, transparent);
-}
+/* ------------------------------------------------------------ Scratchpad: fixed first row of Notes */
+/* Looks like any other row, with a green icon and a thin line under it so it reads as "not part of the list". */
+.tree-row.scratch-row { margin: 2px 0 9px; padding: 0 4px 0 6px; color: var(--text); font-weight: 500; }
+.tree-row.scratch-row::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: var(--border); pointer-events: none; }
 .tree-row.scratch-row .row-icon { color: var(--green); }
-.tree-row.scratch-row .row-icon svg.i { width: 17px; height: 17px; }
-.tree-row.scratch-row:hover { background: color-mix(in srgb, var(--green-soft) 70%, var(--green) 12%); }
-.tree-row.scratch-row.active { background: var(--green); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--green) 35%, transparent); }
-.tree-row.scratch-row.active .row-icon, .tree-row.scratch-row.active .scratch-pin { color: #fff; }
-.tree-row.scratch-row .row-badge { background: var(--green); color: #fff; }
-.tree-row.scratch-row.active .row-badge { background: #fff; color: var(--green-600); }
-.scratch-pin { display: flex; color: var(--green); opacity: .7; margin-left: auto; }
-.tree-row.scratch-row .row-badge + .scratch-pin { margin-left: 0; }
-.scratch-pin svg.i { width: 15px; height: 15px; transform: rotate(35deg); }
+.tree-row.scratch-row.active { background: var(--green-soft); color: var(--green-600); }
+.tree-row.scratch-row.active .row-icon { color: var(--green); }
+.tree-row.scratch-row .row-badge { background: var(--green-soft); color: var(--green-600); }
+.tree-row.scratch-row.active .row-badge { background: var(--surface); }
 
 /* ------------------------------------------------------------ task column chip */
 .tp-stage {

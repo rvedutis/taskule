@@ -834,13 +834,21 @@ function newLineAtTop(ed) {
   if (sc) sc.scrollTop = 0;
 }
 
+/** Opening a note: cursor at the very start of the text, scrolled to the top. */
+function cursorToTop(ed) {
+  if (!ed) return;
+  ed.commands.focus('start');
+  ed.view.focus(); // synchronous, so typing straight away lands in the note
+  const sc = $('#editor-scroll');
+  if (sc) sc.scrollTop = 0;
+}
+
 function openScratchpad({ newLine = false } = {}) {
   if (!S.notes.has(SCRATCH)) { resync(true).then(() => { if (S.notes.has(SCRATCH)) openScratchpad({ newLine }); }); return; }
   if (S.view.type === 'note' && isScratch(S.view.id) && editor) {
     closeSidebar();
     if (newLine) { newLineAtTop(editor); return; }
-    editor.commands.focus('end');
-    editor.view.focus();
+    cursorToTop(editor);
     return;
   }
   navigate(`#/note/${SCRATCH}`, { newLine });
@@ -1041,7 +1049,14 @@ async function clearScratchpad() {
 function loadIntoEditor(n) {
   if (!editor || S.view.type !== 'note' || S.view.id !== n.id) return;
   if (JSON.stringify(editor.getJSON()) === n.content) return;
-  editor.commands.setContent(noteInfo(n).doc, { emitUpdate: false });
+  const doc = noteInfo(n).doc;
+  // Same document, just written differently (key order, default attributes)? Leave the editor alone.
+  try { if (editor.schema.nodeFromJSON(doc).eq(editor.state.doc)) return; } catch { /* invalid: replace below */ }
+  // Replacing the document would send the cursor to the end; keep it where it was.
+  const { from, to } = editor.state.selection;
+  editor.commands.setContent(doc, { emitUpdate: false });
+  const size = editor.state.doc.content.size;
+  try { editor.commands.setTextSelection({ from: Math.min(from, size), to: Math.min(to, size) }); } catch { /* keep default */ }
 }
 
 /** Replace a note's content from outside the editor (e.g. the to-do list). */
@@ -1214,7 +1229,6 @@ function renderTree() {
       <span class="row-icon">${I.sticky}</span>
       <span class="row-label">Scratchpad</span>
       ${spOpen ? `<span class="row-badge" title="${plural(spOpen, 'open to-do')}">${spOpen}</span>` : ''}
-      <span class="scratch-pin" title="Always at the top">${I.pin}</span>
     </div>` : '';
   tree.innerHTML = scratchRow + (html || `<div class="tree-empty">No notes yet.<br><button data-tact="first-note">Create your first note</button></div>`);
   $('#tree-root').classList.toggle('selected', !S.selectedFolderId);
@@ -1541,7 +1555,7 @@ function stageChip(t) {
   return `<button type="button" class="tp-stage ${st}" data-act="stage" title="Column on the board: ${stageLabel(st)} (click to move)">${stageLabel(st)}</button>`;
 }
 
-function tpRow(t, { kind, note, from = false }) {
+function tpRow(t, { kind, note }) {
   const attrs = kind === 's'
     ? `data-kind="s" data-id="${t.id}"`
     : `data-kind="n" data-note="${note.id}" data-index="${t.index}" data-text="${esc(t.text)}"`;
@@ -1558,7 +1572,6 @@ function tpRow(t, { kind, note, from = false }) {
     <button class="check" role="checkbox" aria-checked="${t.done}" data-act="toggle" title="${t.done ? 'Mark as not done' : 'Mark as done'}">${I.check}</button>
     <div class="tp-main">
       <div class="tp-title" contenteditable="plaintext-only" spellcheck="true" role="textbox" aria-label="Task" data-plain="${esc(t.text)}">${titleHtml}</div>
-      ${from ? `<div class="tp-from">${kind === 'n' ? `in <button type="button" data-act="open-note" data-note="${note.id}">${esc(noteTitle(note))}</button>` : 'Standalone task'}</div>` : ''}
       ${details}
       <div class="tp-meta">${stageChip(t)}${due}${kind === 's' ? addedHtml(t.createdAt, t.updatedAt) : addedHtml(t.created, t.edited)}</div>
     </div>
@@ -1594,37 +1607,6 @@ function tpGroups(g) {
   return h;
 }
 
-/**
- * Open tasks with a due date coming up, at the top of the panel: Overdue, Today, Tomorrow,
- * Later this week (through Sunday). A group only appears when it has something in it.
- * The tasks also stay in their usual group below, so each note's list stays complete.
- */
-function dueSoonHtml(open) {
-  const today = todayISO();
-  const dow = new Date(`${today}T12:00:00Z`).getUTCDay(); // 0 = Sunday
-  const toSunday = (7 - dow) % 7;
-  const buckets = { overdue: [], today: [], tomorrow: [], week: [] };
-  const add = (t, extra) => {
-    if (!t.due) return;
-    const n = daysFromToday(t.due, today);
-    const b = n < 0 ? 'overdue' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : n <= toSunday ? 'week' : null;
-    if (b) buckets[b].push({ t, ...extra });
-  };
-  for (const t of open.standalone) add(t, { kind: 's' });
-  for (const { note, tasks } of open.notes) for (const t of tasks) add(t, { kind: 'n', note });
-  const groups = [
-    ['overdue', 'Overdue'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'Later this week'],
-  ].filter(([k]) => buckets[k].length);
-  if (!groups.length) return '';
-  return `<section class="tp-soon" aria-label="Due soon">${groups.map(([k, label]) => {
-    const items = buckets[k].sort((a, b) => a.t.due.localeCompare(b.t.due) || collator.compare(a.t.text, b.t.text));
-    return `<div class="tp-soon-group ${k}">
-      <div class="tp-soon-head"><span class="dot"></span>${label}<span class="n">${items.length}</span></div>
-      <ul class="task-list">${items.map((x) => tpRow(x.t, { kind: x.kind, note: x.note, from: true })).join('')}</ul>
-    </div>`;
-  }).join('')}</section>`;
-}
-
 /** Is something in the panel being edited right now? (Then re-rendering waits until it's done.) */
 function taskEditing() {
   const a = document.activeElement;
@@ -1643,8 +1625,7 @@ function renderTaskPanel() {
     box.innerHTML = `<div class="tp-empty">No tasks yet.<br>Add one above, or type <code>[ ]</code> at the start of a line in any note — it shows up here, grouped by note.</div>`;
     return;
   }
-  let h = dueSoonHtml(c.open);
-  h += `<section class="section">
+  let h = `<section class="section">
     <h3 class="section-head open">Open <span class="pill">${c.openCount}</span></h3>
     ${c.openCount ? tpGroups(c.open) : `<div class="all-clear">${I.check} All caught up</div>`}
   </section>`;
@@ -2684,13 +2665,8 @@ function openNote(id, opts = {}) {
 
   // ---- initial focus
   if (scratch && opts.find == null && opts.task == null) {
-    if (opts.newLine) {
-      newLineAtTop(editor); // quick capture: new line at the top, ready to type
-    } else {
-      editor.commands.focus('end');
-      editor.view.focus();
-      $('#editor-scroll').scrollTop = $('#editor-scroll').scrollHeight;
-    }
+    if (opts.newLine) newLineAtTop(editor); // quick capture: new line at the top, ready to type
+    else cursorToTop(editor);
   } else if (opts.focusTitle && title) {
     title.focus();
     title.select();
@@ -2702,6 +2678,8 @@ function openNote(id, opts = {}) {
     setTimeout(() => { if (editor === ed) selectTask(ed, opts.task); });
   } else if (!n.title && noteInfo(n).text === '') {
     title?.focus();
+  } else {
+    cursorToTop(editor); // new details go at the top of a note, so start there
   }
 }
 
